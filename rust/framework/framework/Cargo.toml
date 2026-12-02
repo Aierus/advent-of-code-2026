@@ -1,0 +1,12 @@
+[package]
+name = "framework"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+framework-data = { path = "../data/" }
+framework-into-solution = { path = "../into-solution/" }
+framework-proc-macro = { path = "../proc-macro/" }
+
+[lints]
+workspace = true
