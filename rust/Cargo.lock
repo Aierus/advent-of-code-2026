@@ -3,6 +3,13 @@
 version = 4
 
 [[package]]
+name = "day-1-2026"
+version = "0.1.0"
+dependencies = [
+ "framework",
+]
+
+[[package]]
 name = "framework"
 version = "0.1.0"
 dependencies = [
