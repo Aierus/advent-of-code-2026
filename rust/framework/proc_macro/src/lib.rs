@@ -18,6 +18,34 @@ mod test_fn;
 mod main_fn;
 use main_fn::MainFn;
 
+fn part_result(compute: &Ident, input: &TokenStream2) -> TokenStream2 {
+	// Method resolution prefers the inherent method for Result and uses the
+	// trait method for plain answers.
+	quote! {{
+		struct PartOutput<T> {
+			value: T,
+		}
+
+		trait IntoPartResult<T> {
+			fn into_part_result(self) -> ::std::result::Result<T, ::std::convert::Infallible>;
+		}
+
+		impl<T> IntoPartResult<T> for PartOutput<T> {
+			fn into_part_result(self) -> ::std::result::Result<T, ::std::convert::Infallible> {
+				::std::result::Result::Ok(self.value)
+			}
+		}
+
+		impl<T, E> PartOutput<::std::result::Result<T, E>> {
+			fn into_part_result(self) -> ::std::result::Result<T, E> {
+				self.value
+			}
+		}
+
+		PartOutput { value: #compute(#input) }.into_part_result()
+	}}
+}
+
 struct AdventDef {
 	data: Data,
 	compute_1: Option<Ident>,

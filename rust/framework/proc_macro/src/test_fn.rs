@@ -2,6 +2,8 @@ use proc_macro2::TokenStream as TokenStream2;
 use quote::{ToTokens, quote};
 use syn::Ident;
 
+use crate::part_result;
+
 pub(crate) enum Solution {
 	WithoutSolution,
 	WithSolution,
@@ -48,12 +50,14 @@ impl ToTokens for TestFn<'_, '_> {
 			solution,
 		} = self;
 
+		let result = part_result(compute, &quote!(self::data::#part::#name::INPUT));
+
 		tokens.extend(match solution {
 			Solution::WithSolution => quote! {
 				#[test]
 				fn #name() {
 					::std::assert_eq!(
-						#compute(data::#part::#name::INPUT),
+						#result.expect("Solver failed"),
 						::std::result::Result::unwrap(str::parse(str::trim_ascii(self::data::#part::#name::SOLUTION)))
 					);
 				}
@@ -61,7 +65,8 @@ impl ToTokens for TestFn<'_, '_> {
 			Solution::WithoutSolution => quote! {
 				#[test]
 				fn #name() -> ::std::process::ExitCode {
-					::std::eprintln!("No solution defined. Computed: `{:?}`", #compute(self::data::#part::#name::INPUT));
+					let answer = #result.expect("Solver failed");
+					::std::eprintln!("No solution defined. Computed: `{:?}`", answer);
 					::std::process::ExitCode::FAILURE
 				}
 			},
