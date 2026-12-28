@@ -24,6 +24,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "day-4-2026"
+version = "0.1.0"
+dependencies = [
+ "framework",
+]
+
+[[package]]
 name = "framework"
 version = "0.1.0"
 dependencies = [
